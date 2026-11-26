@@ -1,0 +1,105 @@
+<main class="shell">
+  <section class="brand">
+    <div class="brand-mark">N</div>
+    <h1>NYGENEX</h1>
+    <p>Human Resource Management</p>
+  </section>
+
+  <section class="content" *ngIf="!user && !isRegistering">
+    <div class="card login-card">
+      <h2>Welcome back</h2>
+      <p>Sign in to the NYGENEX HRMS portal</p>
+      <form (ngSubmit)="login()">
+        <label>Email address
+          <input name="email" [(ngModel)]="email" type="email" required autocomplete="username">
+        </label>
+        <label>Password
+          <input name="password" [(ngModel)]="password" type="password" required autocomplete="current-password">
+        </label>
+        <label *ngIf="mfaRequired">Authenticator code
+          <input name="otp" [(ngModel)]="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        </label>
+        <button type="submit">Sign in</button>
+        <div class="message" *ngIf="message">{{ message }}</div>
+      </form>
+      <button class="text-button" type="button" (click)="isRegistering = true; message = ''">
+        Create an account
+      </button>
+      <a class="admin-link" href="/admin/login/">Administrator sign in</a>
+    </div>
+  </section>
+
+  <section class="content" *ngIf="!user && isRegistering">
+    <div class="card login-card">
+      <h2>Create account</h2>
+      <p>Request access to the NYGENEX HRMS portal</p>
+      <form (ngSubmit)="register()">
+        <label>Full name
+          <input name="fullName" [(ngModel)]="fullName" type="text" required minlength="2" maxlength="120" autocomplete="name">
+        </label>
+        <label>Email address
+          <input name="email" [(ngModel)]="email" type="email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input name="password" [(ngModel)]="password" type="password" required minlength="12" autocomplete="new-password">
+        </label>
+        <small class="field-help">Use at least 12 characters with uppercase, lowercase, a number, and a symbol.</small>
+        <label>Account type
+          <select name="role" [(ngModel)]="role">
+            <option value="employee">Employee</option>
+            <option value="hr">HR</option>
+            <option value="company">Company administrator</option>
+          </select>
+        </label>
+        <label *ngIf="role === 'company'">Company name
+          <input name="companyName" [(ngModel)]="companyName" type="text" required minlength="2" maxlength="160">
+        </label>
+        <label *ngIf="role !== 'company'">Company code
+          <input name="companyCode" [(ngModel)]="companyCode" type="text" required maxlength="20">
+        </label>
+        <small class="field-help" *ngIf="role !== 'company'">Use an active company code. NYGENEX currently uses NYG.</small>
+        <button type="submit">Submit registration</button>
+        <div class="message" [class.success-message]="registrationSucceeded" *ngIf="message">{{ message }}</div>
+      </form>
+      <button class="text-button" type="button" (click)="isRegistering = false; message = ''">
+        Already have an account? Sign in
+      </button>
+      <a class="admin-link" href="/admin/login/">Administrator sign in</a>
+    </div>
+  </section>
+
+  <section class="content dashboard" *ngIf="user">
+    <header>
+      <div>
+        <p class="eyebrow">{{ dashboard?.company || 'NYGENEX HRMS' }}</p>
+        <h2>Good day, {{ user.full_name }}</h2>
+      </div>
+      <button class="logout" type="button" (click)="logout()">Sign out</button>
+    </header>
+
+    <div class="cards" *ngIf="dashboard">
+      <article><span>Employees</span><strong>{{ dashboard.employees }}</strong></article>
+      <article><span>Departments</span><strong>{{ dashboard.departments }}</strong></article>
+      <article><span>Pending leaves</span><strong>{{ dashboard.pending_leaves }}</strong></article>
+      <article><span>Payslips</span><strong>{{ dashboard.payroll_records }}</strong></article>
+      <article><span>Attendance today</span><strong>{{ dashboard.attendance_today }}</strong></article>
+    </div>
+
+    <section class="approval-panel" *ngIf="user.role === 'company'">
+      <h3>Pending HR and employee registrations</h3>
+      <p *ngIf="pendingRegistrations.length === 0" class="empty-state">There are no pending registrations.</p>
+      <article class="registration" *ngFor="let registration of pendingRegistrations">
+        <div>
+          <strong>{{ registration.full_name }}</strong>
+          <span>{{ registration.email }} · {{ registration.role | titlecase }}</span>
+        </div>
+        <div class="registration-actions">
+          <button type="button" (click)="decideRegistration(registration.id, 'active')">Approve</button>
+          <button class="reject" type="button" (click)="decideRegistration(registration.id, 'rejected')">Reject</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="message" *ngIf="message">{{ message }}</div>
+  </section>
+</main>

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+hrms.sqlite3
+hrms.sqlite3-shm
+hrms.sqlite3-wal
+db.sqlite3
+db.sqlite3-shm
+db.sqlite3-wal
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
